@@ -8,7 +8,12 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/auth/")) {
-      return authRoute(request, env.DB);
+      try {
+        return await authRoute(request, env.DB);
+      } catch (error) {
+        console.error("CloudBase auth API error:", error);
+        return json({ error: "Authentication service encountered an internal error. Check Worker logs for details." }, 500);
+      }
     }
 
     if (url.pathname === "/api/health" && request.method === "GET") {
@@ -18,7 +23,7 @@ export default {
     if (url.pathname === "/api" && request.method === "GET") {
       return json({
         name: "CloudBase API",
-        version: "0.2.0",
+        version: "0.2.1",
         status: "authentication-preview",
         endpoints: [
           "/api/health",
