@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19"><title>Sign in | CloudBase</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#14294a,#080d19 65%);color:#f4f7fb;font:15px/1.5 system-ui,Arial,sans-serif}
+.card{width:min(100%,430px);background:#101a2b;border:1px solid #263750;border-radius:20px;padding:30px;box-shadow:0 24px 80px #0005}
+.brand{font-size:23px;font-weight:800;margin-bottom:25px}.brand span{color:#67b7ff}.sub{color:#9aabc2;margin-top:-8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0a1322;padding:4px;border-radius:10px;margin:24px 0}.tabs button{border:0;background:transparent;color:#9aabc2;padding:10px;border-radius:8px;font-weight:700}.tabs button.active{background:#1b3150;color:white}
+label{display:block;margin:15px 0 7px;color:#cbd7e8;font-size:13px}input{width:100%;padding:13px;border:1px solid #344761;border-radius:9px;background:#091322;color:white;font:inherit;outline:none}input:focus{border-color:#60a5fa}
+.submit{width:100%;margin-top:22px;padding:13px;border:0;border-radius:9px;background:linear-gradient(120deg,#60a5fa,#38bdf8);color:#07111f;font-weight:800;font-size:15px}
+#message{min-height:24px;margin:14px 0 0;color:#fca5a5;font-size:13px}.back{display:block;text-align:center;color:#9aabc2;margin-top:20px;text-decoration:none;font-size:13px}
+</style>
+</head>
+<body><main class="card">
+<div class="brand">☁ <span>Cloud</span>Base</div><h1 id="heading">Welcome back</h1><p class="sub" id="description">Sign in to your developer workspace.</p>
+<div class="tabs"><button class="active" id="loginTab" type="button">Log in</button><button id="signupTab" type="button">Sign up</button></div>
+<form id="authForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128" placeholder="At least 10 characters">
+<button class="submit" id="submit" type="submit">Log in</button>
+</form><p id="message" role="status"></p><a class="back" href="/">← Back to CloudBase</a>
+</main>
+<script>
+let mode="login";
+const $=id=>document.getElementById(id);
+function setMode(next){mode=next;const signup=mode==="signup";$("loginTab").classList.toggle("active",!signup);$("signupTab").classList.toggle("active",signup);$("heading").textContent=signup?"Create your account":"Welcome back";$("description").textContent=signup?"Start building with CloudBase.":"Sign in to your developer workspace.";$("submit").textContent=signup?"Create account":"Log in";$("password").autocomplete=signup?"new-password":"current-password";$("message").textContent="";}
+$("loginTab").addEventListener("click",()=>setMode("login"));$("signupTab").addEventListener("click",()=>setMode("signup"));
+$("authForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("submit");button.disabled=true;button.textContent="Please wait…";$("message").textContent="";
+try{const response=await fetch("/api/auth/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email:$("email").value,password:$("password").value})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Authentication failed.");location.href="/dashboard/";}
+catch(error){$("message").textContent=error.message||"Something went wrong.";}
+finally{button.disabled=false;button.textContent=mode==="signup"?"Create account":"Log in";}
+});
+fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>{if(r.ok)location.replace("/dashboard/");}).catch(()=>{});
+</script></body></html>
