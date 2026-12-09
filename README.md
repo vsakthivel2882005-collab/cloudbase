@@ -2,28 +2,72 @@
 
 CloudBase is an independent Backend-as-a-Service (BaaS) platform project.
 
+## Repository structure
+
+```text
+cloudbase/
+├── public/
+│   ├── index.html
+│   └── dashboard/
+│       └── index.html
+├── src/
+│   ├── api/
+│   │   └── health.ts
+│   ├── lib/
+│   │   └── response.ts
+│   ├── index.ts
+│   └── types.ts
+├── database/
+│   └── migrations/
+│       └── 001_initial.sql
+├── docs/
+│   └── architecture.md
+├── .dev.vars.example
+├── .gitignore
+├── package.json
+├── tsconfig.json
+└── wrangler.jsonc
+```
+
 ## Current status
 
-This repository currently contains the first static project website. Database, authentication, API, storage, realtime, and observability modules are planned and are not yet production services.
+This is the CloudBase foundation prototype. The landing page, dashboard shell, Worker API routing and health endpoint are present. Authentication, tenant isolation, project provisioning, managed PostgreSQL, storage, realtime and billing are planned and are not production-ready services yet.
 
-## Deploy with Cloudflare Workers
+## API endpoints
 
-The static website is served from the `public/` directory. Wrangler configuration is in `wrangler.jsonc`.
+- `GET /api` — API metadata.
+- `GET /api/health` — health status JSON.
 
-Deploy command:
+## Local development
 
-```bash
-npx wrangler deploy
-```
-
-## Local preview
-
-Run:
+Install dependencies:
 
 ```bash
-npx wrangler dev
+npm install
 ```
+
+Run the Worker locally:
+
+```bash
+npm run dev
+```
+
+Type-check:
+
+```bash
+npm run typecheck
+```
+
+Deploy:
+
+```bash
+npm run deploy
+```
+
+## Cloudflare configuration
+
+Wrangler serves static files from `public/` through the `ASSETS` binding and routes API requests through `src/index.ts`.
 
 ## Security
 
-Never commit credentials, API tokens, private keys, or `.env` files.
+Never commit real credentials, API tokens, private keys, `.env`, or `.dev.vars` files. The SQL migration is a starting schema only; authentication and authorization must be implemented and reviewed before production use.
