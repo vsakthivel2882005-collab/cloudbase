@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development.
+# Do not put real secrets in this example file.
+# DATABASE_URL=
+# JWT_SECRET=
