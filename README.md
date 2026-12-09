@@ -1,73 +1,48 @@
 # CloudBase
 
-CloudBase is an independent Backend-as-a-Service (BaaS) platform project.
+CloudBase is an independent Backend-as-a-Service platform project.
 
-## Repository structure
+## Current foundation
 
-```text
-cloudbase/
-├── public/
-│   ├── index.html
-│   └── dashboard/
-│       └── index.html
-├── src/
-│   ├── api/
-│   │   └── health.ts
-│   ├── lib/
-│   │   └── response.ts
-│   ├── index.ts
-│   └── types.ts
-├── database/
-│   └── migrations/
-│       └── 001_initial.sql
-├── docs/
-│   └── architecture.md
-├── .dev.vars.example
-├── .gitignore
-├── package.json
-├── tsconfig.json
-└── wrangler.jsonc
-```
+- Static landing page served through Cloudflare Workers Assets.
+- Worker API router and health endpoint.
+- Developer signup, login, logout and current-session endpoints.
+- PBKDF2-SHA-256 password hashing using the Web Crypto API.
+- Random opaque session tokens; only SHA-256 token hashes are stored in D1.
+- HttpOnly, Secure, SameSite=Strict session cookie.
+- Protected developer dashboard.
+- D1 migration: `database/migrations/002_auth.sql`.
 
-## Current status
+## Configure D1 before using authentication
 
-This is the CloudBase foundation prototype. The landing page, dashboard shell, Worker API routing and health endpoint are present. Authentication, tenant isolation, project provisioning, managed PostgreSQL, storage, realtime and billing are planned and are not production-ready services yet.
+1. In Cloudflare, open **Workers & Pages → D1 SQL Database**.
+2. Create a database named `cloudbase-auth`.
+3. Add a Worker binding with variable name `DB` and select `cloudbase-auth`.
+4. In the D1 SQL console, execute the contents of `database/migrations/002_auth.sql`.
+5. Redeploy the Worker.
+
+Until the D1 binding and migration are configured, auth endpoints intentionally return HTTP 503. The public landing page remains available.
 
 ## API endpoints
 
 - `GET /api` — API metadata.
-- `GET /api/health` — health status JSON.
+- `GET /api/health` — health status.
+- `POST /api/auth/signup` — create a developer account.
+- `POST /api/auth/login` — sign in.
+- `GET /api/auth/me` — return the signed-in developer.
+- `POST /api/auth/logout` — revoke the current session.
+
+Signup requires a valid email and a password of 10–128 characters.
 
 ## Local development
 
-Install dependencies:
-
 ```bash
 npm install
-```
-
-Run the Worker locally:
-
-```bash
 npm run dev
 ```
 
-Type-check:
+For local authentication, configure a local D1 database with Wrangler and apply the migration. Do not commit local secrets or database credentials.
 
-```bash
-npm run typecheck
-```
+## Security and production readiness
 
-Deploy:
-
-```bash
-npm run deploy
-```
-
-## Cloudflare configuration
-
-Wrangler serves static files from `public/` through the `ASSETS` binding and routes API requests through `src/index.ts`.
-
-## Security
-
-Never commit real credentials, API tokens, private keys, `.env`, or `.dev.vars` files. The SQL migration is a starting schema only; authentication and authorization must be implemented and reviewed before production use.
+This is an early authentication implementation, not yet a production-ready identity service. Before public production use, add rate limiting, email verification, account recovery, abuse monitoring, session cleanup, security review, and privacy/legal documentation. Never commit credentials, API tokens, private keys, `.env`, or `.dev.vars`.
