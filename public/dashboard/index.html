@@ -1,37 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080d19">
-  <title>Dashboard | CloudBase</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;background:#080d19;color:#edf4ff;font:15px/1.5 system-ui,Arial,sans-serif}
-    .layout{min-height:100vh;display:grid;grid-template-columns:235px 1fr}.side{padding:25px 18px;border-right:1px solid #24334b;background:#0c1423}
-    .brand{font-size:21px;font-weight:800;margin:0 0 36px}.brand span{color:#67b7ff}.nav{display:grid;gap:8px}.nav a{padding:11px 13px;border-radius:9px;color:#9aabc2;text-decoration:none}.nav a.active,.nav a:hover{background:#172944;color:#fff}
-    main{padding:34px;max-width:1100px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-    h1{font-size:30px;margin:0}.muted{color:#9aabc2}.pill{border:1px solid #24553e;background:#10291f;color:#86e5ae;border-radius:30px;padding:7px 12px;font-size:12px}
-    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}.card,.panel{background:#101b2d;border:1px solid #24334b;border-radius:14px;padding:20px}.card small{color:#9aabc2}.value{font-size:27px;font-weight:750;margin-top:8px}
-    .panel h2{font-size:18px;margin:0 0 8px}.empty{border:1px dashed #344660;border-radius:10px;padding:28px;text-align:center;color:#9aabc2;margin-top:16px}
-    @media(max-width:760px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid #24334b;padding:15px}.brand{margin:0 0 12px}.nav{grid-template-columns:repeat(3,1fr)}.nav a{text-align:center;padding:8px 4px;font-size:13px}main{padding:23px 16px}.cards{grid-template-columns:1fr}}
-  </style>
-</head>
-<body>
-<div class="layout">
-  <aside class="side">
-    <div class="brand">☁ <span>Cloud</span>Base</div>
-    <nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#settings">Settings</a></nav>
-  </aside>
-  <main>
-    <div class="top"><div><p class="muted">DEVELOPER CONSOLE</p><h1>Project overview</h1></div><span class="pill">● Foundation stage</span></div>
-    <section class="cards">
-      <article class="card"><small>Projects</small><div class="value">0</div></article>
-      <article class="card"><small>API requests</small><div class="value">—</div></article>
-      <article class="card"><small>Database</small><div class="value">Not connected</div></article>
-    </section>
-    <section class="panel" id="projects"><h2>Welcome to CloudBase</h2><p class="muted">Your developer workspace foundation is ready. Project creation, authentication and database provisioning will be added in upcoming milestones.</p><div class="empty">No projects yet<br>Project management is coming next.</div></section>
-    <p class="muted" id="settings">CloudBase v0.1.0 · Early development prototype</p>
-  </main>
-</div>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19">
+<title>Dashboard | CloudBase</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d19;color:#edf4ff;font:15px/1.5 system-ui,Arial,sans-serif}
+.layout{min-height:100vh;display:grid;grid-template-columns:235px 1fr}.side{padding:25px 18px;border-right:1px solid #24334b;background:#0c1423}
+.brand{font-size:21px;font-weight:800;margin:0 0 36px}.brand span{color:#67b7ff}.nav{display:grid;gap:8px}.nav a{padding:11px 13px;border-radius:9px;color:#9aabc2;text-decoration:none}.nav a.active{background:#172944;color:#fff}
+main{padding:34px;max-width:1100px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:30px;margin:0}.muted{color:#9aabc2}.pill{border:1px solid #24553e;background:#10291f;color:#86e5ae;border-radius:30px;padding:7px 12px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}.card,.panel{background:#101b2d;border:1px solid #24334b;border-radius:14px;padding:20px}.card small{color:#9aabc2}.value{font-size:27px;font-weight:750;margin-top:8px}
+.panel h2{font-size:18px;margin:0 0 8px}.empty{border:1px dashed #344660;border-radius:10px;padding:28px;text-align:center;color:#9aabc2;margin-top:16px}
+button{background:#172944;border:1px solid #344761;color:white;border-radius:9px;padding:10px 14px;font-weight:700}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid #24334b;padding:15px}.brand{margin:0 0 12px}.nav{grid-template-columns:repeat(3,1fr)}.nav a{text-align:center;padding:8px 4px;font-size:13px}main{padding:23px 16px}.cards{grid-template-columns:1fr}}
+</style></head>
+<body><div class="layout"><aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#settings">Settings</a></nav></aside>
+<main><div class="top"><div><p class="muted">DEVELOPER CONSOLE</p><h1>Project overview</h1><p class="muted" id="welcome">Checking your session…</p></div><div><span class="pill">● Signed in</span> <button id="logout">Log out</button></div></div>
+<section class="cards"><article class="card"><small>Projects</small><div class="value">0</div></article><article class="card"><small>API requests</small><div class="value">—</div></article><article class="card"><small>Database</small><div class="value">D1 setup</div></article></section>
+<section class="panel" id="projects"><h2>Welcome to CloudBase</h2><p class="muted">Your developer workspace is ready. Project creation and database provisioning are the next milestones.</p><div class="empty">No projects yet<br>Project management is coming next.</div></section>
+<p class="muted" id="settings">CloudBase v0.2.0 · Authentication preview</p></main></div>
+<script>
+(async()=>{try{const r=await fetch("/api/auth/me",{credentials:"same-origin"});if(!r.ok){location.replace("/auth/");return;}const data=await r.json();document.getElementById("welcome").textContent="Signed in as "+data.user.email;}catch{location.replace("/auth/");}})();
+document.getElementById("logout").addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});location.replace("/auth/");});
+</script></body></html>
