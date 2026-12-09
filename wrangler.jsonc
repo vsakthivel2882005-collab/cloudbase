@@ -1,8 +1,10 @@
 {
   "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
   "name": "cloudbase",
+  "main": "src/index.ts",
   "compatibility_date": "2026-12-09",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   }
 }
