@@ -12,7 +12,11 @@ export default {
         return await authRoute(request, env.DB);
       } catch (error) {
         console.error("CloudBase auth API error:", error);
-        return json({ error: "Authentication service encountered an internal error. Check Worker logs for details." }, 500);
+        const details = error instanceof Error ? error.message : String(error);
+        return json({
+          error: "Authentication service encountered an internal error.",
+          details
+        }, 500);
       }
     }
 
@@ -23,7 +27,7 @@ export default {
     if (url.pathname === "/api" && request.method === "GET") {
       return json({
         name: "CloudBase API",
-        version: "0.2.1",
+        version: "0.2.2",
         status: "authentication-preview",
         endpoints: [
           "/api/health",
