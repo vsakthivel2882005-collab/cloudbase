@@ -34,6 +34,14 @@ Until the D1 binding and migration are configured, auth endpoints intentionally 
 
 Signup requires a valid email and a password of 10–128 characters.
 
+## JavaScript SDK
+
+A lightweight ES module is available at:
+
+https://cloudbase.vsakthivel2882005.workers.dev/sdk/cloudbase.js
+
+See docs/sdk.md for import, list-projects, create-project, and security examples. Keep API keys on a trusted server; never expose production keys in browser code.
+
 ## Local development
 
 ```bash
