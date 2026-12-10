@@ -14,14 +14,14 @@ main{padding:34px;max-width:1180px;width:100%;margin:auto}.top{display:flex;just
 .btn{border:1px solid #344761;background:#172944;color:white;border-radius:9px;padding:10px 14px;font-weight:700}.btn.primary{border:0;background:linear-gradient(120deg,var(--blue),var(--cyan));color:#07111f}.btn.danger{color:#fda4af;border-color:#713b49;background:#2a1720}.btn:disabled{opacity:.6;cursor:wait}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}.card,.panel{background:linear-gradient(160deg,#111e32,#0e1828);border:1px solid var(--line);border-radius:15px;padding:20px}.card small{color:var(--muted)}.value{font-size:27px;font-weight:750;margin-top:8px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.panel h2{font-size:18px;margin:0}.project-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin:18px 0 8px}.field{width:100%;border:1px solid #344761;border-radius:9px;background:#091322;color:white;padding:12px;outline:none}.field:focus{border-color:var(--blue)}.project-form textarea{grid-column:1/3;min-height:44px;resize:vertical}
-.message{min-height:22px;color:#fda4af;font-size:13px;margin:8px 0}.project-list{display:grid;gap:12px;margin-top:16px}.project{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;border:1px solid #2b3d56;border-radius:12px;background:#0b1525}.project h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}.project p{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.project-actions{display:flex;gap:8px;flex-shrink:0}.empty{border:1px dashed #344660;border-radius:10px;padding:30px;text-align:center;color:var(--muted);margin-top:16px}
+.message{min-height:22px;color:#fda4af;font-size:13px;margin:8px 0}.project-list{display:grid;gap:12px;margin-top:16px}.project{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;border:1px solid #2b3d56;border-radius:12px;background:#0b1525}.project h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}.project p{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.project-actions{display:flex;gap:8px;flex-shrink:0}.empty{border:1px dashed #344660;border-radius:10px;padding:30px;text-align:center;color:var(--muted);margin-top:16px}\n.key-form{display:flex;gap:10px;margin:16px 0}.key-form input{max-width:340px}.key-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #2b3d56;border-radius:10px;background:#0b1525}.key-row strong{display:block}.key-row small{color:var(--muted)}.key-reveal{margin-top:14px;padding:14px;border:1px solid #806b32;border-radius:10px;background:#241f12}.key-reveal code{display:block;overflow-wrap:anywhere;margin:10px 0;color:#fde68a}.key-list{display:grid;gap:10px;margin-top:14px}.key-note{font-size:12px;color:var(--muted)}\n@media(max-width:760px){.key-form{flex-direction:column}.key-form input{max-width:none}.key-row{align-items:flex-start;flex-direction:column}}
 footer{margin-top:28px;color:#71839c;font-size:12px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:15px}.brand{margin:0 0 12px}.nav{grid-template-columns:repeat(3,1fr)}.nav a{text-align:center;padding:8px 4px;font-size:13px}main{padding:24px 15px}.cards{grid-template-columns:1fr;gap:10px;margin:20px 0}.card{padding:16px}.project-form{grid-template-columns:1fr}.project-form textarea{grid-column:auto}.project{align-items:flex-start;flex-direction:column}.project-actions{width:100%}.project-actions button{flex:1}.top{align-items:flex-start}}
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#account">Account</a></nav></aside>
+<aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#apiKeys">API Keys</a></nav></aside>
 <main>
 <div class="top"><div><p class="eyebrow">DEVELOPER CONSOLE</p><h1>Project overview</h1><p class="muted" id="welcome">Checking your session…</p></div><div class="actions"><span class="pill">● Secure session</span><button class="btn" id="logout" type="button">Log out</button></div></div>
 <section class="cards"><article class="card"><small>Your projects</small><div class="value" id="projectCount">—</div></article><article class="card"><small>Authentication</small><div class="value">Active</div></article><article class="card"><small>Database</small><div class="value">D1 connected</div></article></section>
@@ -35,7 +35,7 @@ footer{margin-top:28px;color:#71839c;font-size:12px}
 <p class="message" id="message" role="status"></p>
 <div id="projectList" class="project-list"><div class="empty">Loading your projects…</div></div>
 </section>
-<section class="panel" id="account" style="margin-top:16px"><h2>Account</h2><p class="muted" id="accountEmail" style="margin-bottom:0">Loading account details…</p></section>
+<section class="panel" id="apiKeys" style="margin-top:16px"><div class="panel-head"><div><h2>API Keys</h2><p class="muted" style="margin:5px 0 0">Create and revoke private keys for your applications.</p></div></div><form id="keyForm" class="key-form"><input class="field" id="keyName" maxlength="60" required placeholder="Key name (e.g. Student App)" aria-label="API key name"><button class="btn primary" id="createKey" type="submit">＋ Create API Key</button></form><p class="key-note">You can create up to 10 active keys. A new secret is shown only once. Never share it publicly.</p><div id="keyReveal" class="key-reveal" hidden><strong>Copy your API key now</strong><p class="key-note">For security, CloudBase will not show this secret again.</p><code id="newSecret"></code><button class="btn" id="copySecret" type="button">Copy API Key</button></div><p class="message" id="keyMessage" role="status"></p><div id="keyList" class="key-list"><div class="empty">Loading API keys…</div></div></section>\n<section class="panel" id="account" style="margin-top:16px"><h2>Account</h2><p class="muted" id="accountEmail" style="margin-bottom:0">Loading account details…</p></section>
 <footer>CloudBase · Authentication and project management preview</footer>
 </main></div>
 <script>
@@ -72,7 +72,7 @@ async function loadProjects(){
 async function editProject(project){
  const name=prompt("Project name",project.name);if(name===null)return;
  const description=prompt("Project description",project.description||"");if(description===null)return;
- try{await api("/api/projects/"+encodeURIComponent(project.id),{method:"PATCH",body:JSON.stringify({name,description})});$("message").textContent="Project updated successfully.";$("message").style.color="#86e5ae";await loadProjects();}
+ try{await api("/api/projects/"+encodeURIComponent(project.id),{method:"PATCH",body:JSON.stringify({name,description})});$("message").textContent="Project updated successfully.";$("message").style.color="#86e5ae";await loadProjects();await loadKeys();}
  catch(error){$("message").textContent=error.message;$("message").style.color="#fda4af";}
 }
 async function deleteProject(project){
@@ -91,6 +91,18 @@ $("projectForm").addEventListener("submit",async event=>{
  try{const data=await api("/api/auth/me");const email=data.user?.email||"Signed in";$("welcome").textContent="Signed in as "+email;$("accountEmail").textContent=email;await loadProjects();}
  catch(error){$("welcome").textContent="Please sign in to continue.";}
 })();
+
+let currentSecret = "";
+async function loadKeys(){
+ try{const data=await api("/api/keys");const list=$("keyList");list.replaceChildren();const keys=Array.isArray(data.keys)?data.keys:[];
+  if(!keys.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No API keys yet. Create one for your application.";list.append(empty);return;}
+  for(const key of keys){const row=document.createElement("div");row.className="key-row";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=key.name;const meta=document.createElement("small");meta.textContent=key.key_prefix+"… · Created "+new Date(key.created_at).toLocaleDateString();info.append(title,meta);const action=document.createElement("div");if(key.revoked_at){const status=document.createElement("span");status.className="key-note";status.textContent="Revoked";action.append(status);}else{const revoke=document.createElement("button");revoke.className="btn danger";revoke.type="button";revoke.textContent="Revoke";revoke.addEventListener("click",()=>revokeKey(key));action.append(revoke);}row.append(info,action);list.append(row);}
+ }catch(error){$("keyList").textContent=error.message;}
+}
+async function revokeKey(key){if(!confirm('Revoke API key "'+key.name+'"? Apps using it will not be able to use it after API-key authentication is enabled.'))return;try{await api("/api/keys/"+encodeURIComponent(key.id),{method:"DELETE"});$("keyMessage").textContent="API key revoked.";await loadKeys();}catch(error){$("keyMessage").textContent=error.message;}}
+$("keyForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("createKey");button.disabled=true;button.textContent="Creating…";$("keyMessage").textContent="";$("keyReveal").hidden=true;try{const data=await api("/api/keys",{method:"POST",body:JSON.stringify({name:$("keyName").value})});currentSecret=data.secret;$("newSecret").textContent=currentSecret;$("keyReveal").hidden=false;$("keyName").value="";$("keyMessage").textContent="API key created. Copy the secret now.";await loadKeys();}catch(error){$("keyMessage").textContent=error.message;}finally{button.disabled=false;button.textContent="＋ Create API Key";}});
+$("copySecret").addEventListener("click",async()=>{if(!currentSecret)return;try{await navigator.clipboard.writeText(currentSecret);$("copySecret").textContent="Copied!";}catch{$("keyMessage").textContent="Copy not available. Select and copy the key manually.";}});
+
 $("logout").addEventListener("click",async()=>{const button=$("logout");button.disabled=true;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.replace("/auth/");});
 </script>
 </body></html>

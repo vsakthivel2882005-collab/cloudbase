@@ -3,10 +3,21 @@ import { json } from "./lib/response";
 import { healthRoute } from "./api/health";
 import { authRoute, PBKDF2_ITERATIONS } from "./api/auth";
 import { projectsRoute } from "./api/projects";
+import { apiKeysRoute } from "./api/keys";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/api/keys" || url.pathname.startsWith("/api/keys/")) {
+      try {
+        return await apiKeysRoute(request, env.DB);
+      } catch (error) {
+        console.error("CloudBase API keys error:", error);
+        const details = error instanceof Error ? error.message : String(error);
+        return json({ error: "API keys service encountered an internal error.", details }, 500);
+      }
+    }
 
     if (url.pathname === "/api/projects" || url.pathname.startsWith("/api/projects/")) {
       try {
@@ -38,7 +49,7 @@ export default {
     if (url.pathname === "/api" && request.method === "GET") {
       return json({
         name: "CloudBase API",
-        version: "0.3.0",
+        version: "0.4.0",
         authPbkdf2Iterations: PBKDF2_ITERATIONS,
         status: "authentication-preview",
         endpoints: [
@@ -47,7 +58,8 @@ export default {
           "/api/auth/login",
           "/api/auth/me",
           "/api/auth/logout",
-          "/api/projects"
+          "/api/projects",
+          "/api/keys"
         ]
       });
     }
