@@ -28,6 +28,19 @@ function makeSecret(): string {
   return "cb_live_" + encodeBase64Url(bytes);
 }
 
+export async function authenticateApiKey(db: D1Database, request: Request): Promise<{ id: string; email: string } | null> {
+  const authorization = request.headers.get("Authorization") || "";
+  const match = authorization.match(/^Bearer (cb_live_[A-Za-z0-9_-]{40,})$/);
+  if (!match) return null;
+  const keyHash = await hashKey(match[1]);
+  const row = await db.prepare(
+    "SELECT users.id, users.email, api_keys.id AS api_key_id FROM api_keys JOIN users ON users.id = api_keys.user_id WHERE api_keys.key_hash = ? AND api_keys.revoked_at IS NULL"
+  ).bind(keyHash).first<{ id: string; email: string; api_key_id: string }>();
+  if (!row) return null;
+  await db.prepare("UPDATE api_keys SET last_used_at = ? WHERE id = ?").bind(new Date().toISOString(), row.api_key_id).run();
+  return { id: row.id, email: row.email };
+}
+
 export async function apiKeysRoute(request: Request, db?: D1Database): Promise<Response> {
   if (!db) return json({ error: "Database is not configured." }, 503);
   if (request.method !== "GET" && request.headers.get("Origin") &&
