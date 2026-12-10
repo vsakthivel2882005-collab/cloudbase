@@ -14,7 +14,7 @@ interface UserRow {
   created_at: string;
 }
 
-interface SessionUser {
+export interface SessionUser {
   id: string;
   email: string;
 }
@@ -98,7 +98,7 @@ async function createSession(db: D1Database, userId: string): Promise<string> {
   return token;
 }
 
-async function currentUser(db: D1Database, request: Request): Promise<SessionUser | null> {
+export async function currentUser(db: D1Database, request: Request): Promise<SessionUser | null> {
   const token = cookieValue(request, SESSION_COOKIE);
   if (!token) return null;
   const tokenHash = await sha256(token);
