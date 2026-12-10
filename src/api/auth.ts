@@ -3,7 +3,7 @@ import { json } from "../lib/response";
 
 const SESSION_COOKIE = "__Host-cb_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
-const PBKDF2_ITERATIONS = 100_000;
+export const PBKDF2_ITERATIONS = 100_000;
 
 interface UserRow {
   id: string;
