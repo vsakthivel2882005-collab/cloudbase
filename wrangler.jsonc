@@ -13,5 +13,8 @@
       "database_name": "cloudbase-auth",
       "database_id": "661087f7-1954-4d55-b03d-c756f92590df"
     }
+  ],
+  "compatibility_flags": [
+    "nodejs_compat"
   ]
 }

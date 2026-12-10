@@ -5,6 +5,7 @@ import { authRoute, PBKDF2_ITERATIONS } from "./api/auth";
 import { projectsRoute } from "./api/projects";
 import { apiKeysRoute } from "./api/keys";
 import { v1Route } from "./api/v1";
+import { postgresHealthRoute } from "./api/postgres-health";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -52,6 +53,10 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/health/postgres" && request.method === "GET") {
+      return postgresHealthRoute(env.HYPERDRIVE);
+    }
+
     if (url.pathname === "/api/health" && request.method === "GET") {
       return healthRoute();
     }
@@ -64,6 +69,7 @@ export default {
         status: "authentication-preview",
         endpoints: [
           "/api/health",
+          "/api/health/postgres",
           "/api/auth/signup",
           "/api/auth/login",
           "/api/auth/me",
