@@ -7,6 +7,7 @@ export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T = Record<string, unknown>>(): Promise<T | null>;
   run(): Promise<D1Result>;
+  all<T = Record<string, unknown>>(): Promise<D1Result & { results: T[] }>;
 }
 
 export interface D1Database {
