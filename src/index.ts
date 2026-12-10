@@ -1,7 +1,7 @@
 import type { Env } from "./types";
 import { json } from "./lib/response";
 import { healthRoute } from "./api/health";
-import { authRoute } from "./api/auth";
+import { authRoute, PBKDF2_ITERATIONS } from "./api/auth";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -27,7 +27,8 @@ export default {
     if (url.pathname === "/api" && request.method === "GET") {
       return json({
         name: "CloudBase API",
-        version: "0.2.2",
+        version: "0.2.3",
+        authPbkdf2Iterations: PBKDF2_ITERATIONS,
         status: "authentication-preview",
         endpoints: [
           "/api/health",
