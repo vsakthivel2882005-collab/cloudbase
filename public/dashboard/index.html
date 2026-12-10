@@ -88,7 +88,7 @@ $("projectForm").addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="Create project";}
 });
 (async()=>{
- try{const data=await api("/api/auth/me");const email=data.user?.email||"Signed in";$("welcome").textContent="Signed in as "+email;$("accountEmail").textContent=email;await loadProjects();}
+ try{const data=await api("/api/auth/me");const email=data.user?.email||"Signed in";$("welcome").textContent="Signed in as "+email;$("accountEmail").textContent=email;await loadProjects();await loadKeys();}
  catch(error){$("welcome").textContent="Please sign in to continue.";}
 })();
 
