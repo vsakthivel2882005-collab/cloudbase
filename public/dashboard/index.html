@@ -39,11 +39,26 @@ main{padding:34px;max-width:1180px;width:100%;margin:auto}.top{display:flex;just
 @media(max-width:760px){.table-editor{grid-template-columns:1fr}.table-select{grid-template-columns:repeat(2,minmax(0,1fr))}.table-pick{font-size:12px}}\n@media(max-width:760px){.preview-grid{grid-template-columns:1fr}.key-form{flex-direction:column}.key-form input{max-width:none}.key-row{align-items:flex-start;flex-direction:column}}
 footer{margin-top:28px;color:#71839c;font-size:12px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:15px}.brand{margin:0 0 12px}.nav{grid-template-columns:repeat(3,1fr)}.nav a{text-align:center;padding:8px 4px;font-size:13px}main{padding:24px 15px}.cards{grid-template-columns:1fr;gap:10px;margin:20px 0}.card{padding:16px}.project-form{grid-template-columns:1fr}.project-form textarea{grid-column:auto}.project{align-items:flex-start;flex-direction:column}.project-actions{width:100%}.project-actions button{flex:1}.top{align-items:flex-start}}
+
+.api-workspace{margin-top:16px;border:1px solid #2b3d56;border-radius:11px;background:#0b1525;padding:16px}
+.api-method{display:inline-flex;align-items:center;justify-content:center;min-width:62px;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;border:1px solid #285c48;background:#10291f;color:#86e5ae}
+.api-method.post{border-color:#806b32;background:#241f12;color:#f5d98b}.api-method.delete{border-color:#713b49;background:#2a1720;color:#fda4af}.api-method.patch{border-color:#465875;background:#172944;color:#b9d8ff}
+.api-endpoints{display:grid;gap:9px;margin-top:12px}
+.api-endpoint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #2b3d56;border-radius:9px;padding:11px;background:#0a1423}
+.api-endpoint code{font-size:12px;color:#dce8f8;overflow-wrap:anywhere}
+.api-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.api-workspace textarea,.api-workspace input,.api-workspace select{width:100%;border:1px solid #344761;border-radius:9px;background:#07111f;color:#dce8f8;padding:11px}
+.api-workspace textarea{min-height:100px;resize:vertical;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.api-workspace label{display:block;color:#9aabc2;font-size:12px;margin:10px 0 6px}
+.api-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#07111f;border:1px solid #344761;border-radius:9px;padding:12px;color:#b8c7dc;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:70px}
+.api-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.api-two-col{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#apiKeys">API Keys</a><a href="#database">Database</a><a href="#storage">Storage</a><a href="#functions">Functions</a><a href="#settings">Settings</a></nav></aside>
+<aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#apiKeys">API Keys</a><a href="#apiManagement">API Explorer</a><a href="#database">Database</a><a href="#storage">Storage</a><a href="#functions">Functions</a><a href="#settings">Settings</a></nav></aside>
 <main>
 <div class="top"><div><p class="eyebrow">DEVELOPER CONSOLE</p><h1>Project overview</h1><p class="muted" id="welcome">Checking your session…</p></div><div class="actions"><span class="pill">● Secure session</span><button class="btn" id="logout" type="button">Log out</button></div></div>
 <section class="cards"><article class="card"><small>Your projects</small><div class="value" id="projectCount">—</div></article><article class="card"><small>Authentication</small><div class="value">D1 active</div></article><article class="card"><small>Database</small><div class="value">PostgreSQL</div></article></section>
@@ -57,7 +72,50 @@ footer{margin-top:28px;color:#71839c;font-size:12px}
 <p class="message" id="message" role="status"></p>
 <div id="projectList" class="project-list"><div class="empty">Loading your projects…</div></div>
 </section>
-<section class="panel" id="apiKeys" style="margin-top:16px"><div class="panel-head"><div><h2>API Keys</h2><p class="muted" style="margin:5px 0 0">Create and revoke private keys for your applications.</p></div></div><form id="keyForm" class="key-form"><input class="field" id="keyName" maxlength="60" required placeholder="Key name (e.g. Student App)" aria-label="API key name"><button class="btn primary" id="createKey" type="submit">＋ Create API Key</button></form><p class="key-note">You can create up to 10 active keys. A new secret is shown only once. Never share it publicly.</p><div id="keyReveal" class="key-reveal" hidden><strong>Copy your API key now</strong><p class="key-note">For security, CloudBase will not show this secret again.</p><code id="newSecret"></code><button class="btn" id="copySecret" type="button">Copy API Key</button></div><p class="message" id="keyMessage" role="status"></p><div id="keyList" class="key-list"><div class="empty">Loading API keys…</div></div></section>\n<section class="panel" id="account" style="margin-top:16px"><h2>Account</h2><p class="muted" id="accountEmail" style="margin-bottom:0">Loading account details…</p></section>
+<section class="panel" id="apiKeys" style="margin-top:16px"><div class="panel-head"><div><h2>API Keys</h2><p class="muted" style="margin:5px 0 0">Create and revoke private keys for your applications.</p></div></div><form id="keyForm" class="key-form"><input class="field" id="keyName" maxlength="60" required placeholder="Key name (e.g. Student App)" aria-label="API key name"><button class="btn primary" id="createKey" type="submit">＋ Create API Key</button></form><p class="key-note">You can create up to 10 active keys. A new secret is shown only once. Never share it publicly.</p><div id="keyReveal" class="key-reveal" hidden><strong>Copy your API key now</strong><p class="key-note">For security, CloudBase will not show this secret again.</p><code id="newSecret"></code><button class="btn" id="copySecret" type="button">Copy API Key</button></div><p class="message" id="keyMessage" role="status"></p><div id="keyList" class="key-list"><div class="empty">Loading API keys…</div></div></section>\n
+<section class="panel section-spacer" id="apiManagement">
+ <div class="panel-head"><div><h2>API Management</h2><p class="muted" style="margin:5px 0 0">Explore REST endpoints and prepare API requests.</p></div><span class="preview-tag">Frontend preview · no live requests</span></div>
+ <div class="api-workspace">
+  <h3 style="font-size:15px;margin:0">REST API Documentation</h3>
+  <p class="muted" style="font-size:12px;margin:5px 0 0">Base URL: https://cloudbase.vsakthivel2882005.workers.dev</p>
+  <div class="api-endpoints">
+   <div class="api-endpoint"><span class="api-method">GET</span><code>/api/v1/projects</code><span class="muted" style="font-size:12px">List projects</span></div>
+   <div class="api-endpoint"><span class="api-method post">POST</span><code>/api/v1/projects</code><span class="muted" style="font-size:12px">Create a project</span></div>
+   <div class="api-endpoint"><span class="api-method">GET</span><code>/api/health/postgres</code><span class="muted" style="font-size:12px">Database health check</span></div>
+   <div class="api-endpoint"><span class="api-method">GET</span><code>/api/projects</code><span class="muted" style="font-size:12px">Dashboard project list</span></div>
+  </div>
+  <p class="table-footnote">Endpoint paths are documented from the current CloudBase project. The explorer below does not send requests yet.</p>
+ </div>
+ <div class="api-workspace">
+  <div class="table-toolbar"><div><h3 style="font-size:15px;margin:0">REST API Explorer</h3><p class="muted" style="font-size:12px;margin:4px 0 0">Build a sample HTTP request.</p></div><span class="table-status">Local preview only</span></div>
+  <div class="api-two-col">
+   <div><label for="apiMethod">HTTP Method</label><select id="apiMethod"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select></div>
+   <div><label for="apiPath">Request path</label><input id="apiPath" value="/api/v1/projects" spellcheck="false"></div>
+  </div>
+  <label for="apiHeaders">Headers (JSON)</label>
+  <textarea id="apiHeaders" spellcheck="false">{
+  "Authorization": "Bearer YOUR_API_KEY",
+  "Content-Type": "application/json"
+}</textarea>
+  <label for="apiBody">Request body (JSON)</label>
+  <textarea id="apiBody" spellcheck="false">{
+  "name": "My CloudBase Project",
+  "description": "Created from API Explorer"
+}</textarea>
+  <div class="actions" style="margin-top:12px"><button class="btn" id="clearApiRequest" type="button">Clear</button><button class="btn primary" id="sendApiPreview" type="button">Send preview</button></div>
+  <div style="margin-top:14px"><div class="table-toolbar"><strong style="font-size:13px">Response preview</strong><span class="table-status" id="apiResponseStatus">Not sent</span></div><pre class="api-result" id="apiResponse" role="status">Your sample response will appear here. No network request will be made.</pre></div>
+ </div>
+ <div class="api-workspace">
+  <h3 style="font-size:15px;margin:0">API Key Guide</h3>
+  <div class="preview-grid">
+   <article class="preview-card"><h3>Public / publishable key</h3><p>Designed for client-side use only after permissions and access policies are configured.</p></article>
+   <article class="preview-card"><h3>Secret key</h3><p>Keep server-side only. Never expose secret keys in browser apps or public repositories.</p></article>
+  </div>
+  <p class="table-footnote">Use the API Keys section above to manage the currently available keys. Project-scoped key permissions will be completed during backend development.</p>
+ </div>
+</section>
+
+<section class="panel" id="account" style="margin-top:16px"><h2>Account</h2><p class="muted" id="accountEmail" style="margin-bottom:0">Loading account details…</p></section>
 <section class="panel section-spacer" id="database"><div class="panel-head"><div><h2>Database</h2><p class="muted" style="margin:5px 0 0">Explore your project database tools.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Table Editor</h3><p>Browse tables, columns, rows and relationships.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>SQL Editor</h3><p>Write and manage SQL queries in a dedicated workspace.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Database Schema</h3><p>View table structure, indexes and constraints.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Connection Info</h3><p>Manage safe connection guidance without exposing secrets.</p><span class="preview-tag">Backend connection later</span></article></div>
 <div class="table-editor" id="tableEditor">
  <aside class="table-sidebar"><h3>Database tables</h3><div class="table-select" id="tableSelect">
@@ -220,6 +278,30 @@ function renderSchemaViewer(){
 }
 $("schemaTable")?.addEventListener("change",renderSchemaViewer);
 renderSchemaViewer();
+
+
+const apiPreviewExamples={
+ GET:{status:200,body:{message:"Preview response only",data:[],note:"No request was sent to CloudBase."}},
+ POST:{status:201,body:{message:"Sample project created (preview only)",data:{id:"preview-project-id",name:"My CloudBase Project"},note:"This is mock data. No database record was created."}},
+ PATCH:{status:200,body:{message:"Sample update response (preview only)",note:"No request was sent."}},
+ DELETE:{status:200,body:{message:"Sample delete response (preview only)",note:"No data was deleted."}}
+};
+$("sendApiPreview")?.addEventListener("click",()=>{
+ const method=$("apiMethod").value,path=$("apiPath").value.trim();
+ try{JSON.parse($("apiHeaders").value||"{}");if(method==="POST"||method==="PATCH")JSON.parse($("apiBody").value||"{}");}
+ catch{$("apiResponseStatus").textContent="Invalid JSON";$("apiResponse").textContent="Check the Headers and Request Body JSON format.";return;}
+ if(!path.startsWith("/")){$("apiResponseStatus").textContent="Invalid path";$("apiResponse").textContent="Request path must start with /.";return;}
+ const sample=apiPreviewExamples[method];
+ $("apiResponseStatus").textContent=sample.status+" · Preview";
+ $("apiResponse").textContent=JSON.stringify({request:{method,path},response:sample.body},null,2);
+});
+$("clearApiRequest")?.addEventListener("click",()=>{
+ $("apiPath").value="";$("apiHeaders").value="{}";$("apiBody").value="{}";
+ $("apiResponseStatus").textContent="Cleared";$("apiResponse").textContent="Request preview cleared. No network request was made.";
+});
+$("apiMethod")?.addEventListener("change",()=>{
+ const method=$("apiMethod").value;$("apiBody").parentElement.style.opacity=(method==="GET"||method==="DELETE")?"0.55":"1";
+});
 
 $("copyEnvName")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText("HYPERDRIVE");$("connectionCopyStatus").textContent="Copied";}catch{$("connectionCopyStatus").textContent="Copy unavailable";}});\n$("logout").addEventListener("click",async()=>{const button=$("logout");button.disabled=true;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.replace("/auth/");});
 </script>
