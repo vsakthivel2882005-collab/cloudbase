@@ -54,3 +54,21 @@ For local authentication, configure a local D1 database with Wrangler and apply 
 ## Security and production readiness
 
 This is an early authentication implementation, not yet a production-ready identity service. Before public production use, add rate limiting, email verification, account recovery, abuse monitoring, session cleanup, security review, and privacy/legal documentation. Never commit credentials, API tokens, private keys, `.env`, or `.dev.vars`.
+
+
+## Storage API preview (Cloudflare R2)
+
+The authenticated Storage API is implemented in `src/api/storage.ts`. It requires:
+- PostgreSQL migration `database/postgres/002_realtime_storage_functions.sql` to be applied to Neon.
+- A Cloudflare R2 bucket and Worker R2 binding named `STORAGE`.
+- The existing `DB` (D1 auth) and `HYPERDRIVE` bindings.
+
+Preview endpoints (all require a signed-in developer session):
+- `GET /api/storage/projects/:projectId/buckets` — list project buckets.
+- `POST /api/storage/projects/:projectId/buckets` — create a private bucket. JSON: `{"name":"uploads","fileSizeLimit":10485760,"allowedMimeTypes":["image/png","image/jpeg"]}`.
+- `GET /api/storage/buckets/:bucketId/objects` — list object metadata.
+- `PUT /api/storage/buckets/:bucketId/objects/:objectKey` — upload raw file bytes; set the request `Content-Type`.
+- `GET /api/storage/buckets/:bucketId/objects/:objectKey` — download a private object.
+- `DELETE /api/storage/buckets/:bucketId/objects/:objectKey` — delete a private object.
+
+Uploads are limited to 10 MB, or the lower bucket limit. Buckets are private by default; public access and signed URLs are not implemented in this preview. The API verifies project ownership before accessing bucket metadata and object data. Do not enable production customer access until the R2 binding, migration, authorization tests, and deployment are verified.
