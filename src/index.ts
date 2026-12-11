@@ -6,6 +6,7 @@ import { projectsRoute } from "./api/projects";
 import { apiKeysRoute } from "./api/keys";
 import { v1Route } from "./api/v1";
 import { postgresHealthRoute } from "./api/postgres-health";
+import { storageRoute } from "./api/storage";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -17,6 +18,15 @@ export default {
       } catch (error) {
         console.error("CloudBase v1 API error:", error);
         return json({ error: "API service encountered an internal error." }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/storage" || url.pathname.startsWith("/api/storage/")) {
+      try {
+        return await storageRoute(request, env.DB, env.HYPERDRIVE, env.STORAGE);
+      } catch (error) {
+        console.error("CloudBase storage API error:", error);
+        return json({ error: "Storage service encountered an internal error." }, 500);
       }
     }
 
