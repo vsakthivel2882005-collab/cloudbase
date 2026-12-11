@@ -1,5 +1,6 @@
 import { Client } from "pg";
-import type { D1Database, HyperdriveBinding, R2BucketBinding } from "../types";
+import type { D1Database, HyperdriveBinding } from "../types";
+import { b2Request, type B2Config } from "../lib/b2";
 import { json } from "../lib/response";
 import { currentUser } from "./auth";
 
@@ -71,11 +72,11 @@ export async function storageRoute(
   request: Request,
   db?: D1Database,
   hyperdrive?: HyperdriveBinding,
-  storage?: R2BucketBinding
+  storage?: B2Config
 ): Promise<Response> {
   if (!db) return json({ error: "Authentication database is not configured." }, 503);
   if (!hyperdrive?.connectionString) return json({ error: "PostgreSQL is not configured." }, 503);
-  if (!storage) return json({ error: "R2 storage is not configured. Add the STORAGE Worker binding." }, 503);
+  if (!storage?.keyId || !storage.applicationKey || !storage.bucketName || !storage.endpoint) return json({ error: "Backblaze B2 is not configured. Add B2 Worker secrets and variables." }, 503);
   if (request.method !== "GET" && request.headers.get("Origin") &&
       request.headers.get("Origin") !== new URL(request.url).origin) {
     return json({ error: "Invalid request origin." }, 403);
@@ -196,10 +197,12 @@ export async function storageRoute(
         return json({ error: "File exceeds this bucket's size limit." }, 413);
       }
       const objectId = crypto.randomUUID();
-      const uploaded = await storage.put(physicalKey, bytes, {
-        httpMetadata: { contentType },
-        customMetadata: { projectId: bucket.project_id, bucketId: bucket.id, uploadedBy: user.id }
-      });
+      const uploadedResponse = await b2Request(storage, "PUT", physicalKey, bytes, contentType);
+      if (!uploadedResponse.ok) {
+        console.error("Backblaze B2 upload failed:", uploadedResponse.status, await uploadedResponse.text());
+        return json({ error: "Object storage upload failed." }, 502);
+      }
+      const uploaded = { etag: uploadedResponse.headers.get("ETag") || "" };
       try {
         const saved = await client.query<ObjectRow>(
           `INSERT INTO storage_objects (id, bucket_id, object_key, content_type, size_bytes, etag, uploaded_by)
@@ -212,7 +215,7 @@ export async function storageRoute(
         );
         return json({ object: saved.rows[0], message: "File uploaded successfully." }, 201);
       } catch (error) {
-        await storage.delete(physicalKey).catch(() => undefined);
+        await b2Request(storage, "DELETE", physicalKey).catch(() => undefined);
         throw error;
       }
     }
@@ -225,21 +228,28 @@ export async function storageRoute(
     if (!objectRow) return json({ error: "Object not found." }, 404);
 
     if (request.method === "GET") {
-      const file = await storage.get(physicalKey);
-      if (!file) return json({ error: "Stored file is missing." }, 404);
+      const file = await b2Request(storage, "GET", physicalKey);
+      if (file.status === 404) return json({ error: "Stored file is missing." }, 404);
+      if (!file.ok || !file.body) {
+        console.error("Backblaze B2 download failed:", file.status, await file.text());
+        return json({ error: "Object storage download failed." }, 502);
+      }
       const headers = new Headers({
-        "Content-Type": file.httpMetadata?.contentType || objectRow.content_type || "application/octet-stream",
-        "Content-Length": String(file.size),
+        "Content-Type": file.headers.get("Content-Type") || objectRow.content_type || "application/octet-stream",
         "Content-Disposition": `attachment; filename="${safeFilename(objectKey.split("/").pop() || "download")}"`,
         "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
-        "ETag": file.httpEtag
+        "X-Content-Type-Options": "nosniff"
       });
+      const etag = file.headers.get("ETag");
+      if (etag) headers.set("ETag", etag);
+      const length = file.headers.get("Content-Length");
+      if (length) headers.set("Content-Length", length);
       return new Response(file.body, { status: 200, headers });
     }
 
     if (request.method === "DELETE") {
-      await storage.delete(physicalKey);
+      const removed = await b2Request(storage, "DELETE", physicalKey);
+      if (!removed.ok) return json({ error: "Object storage delete failed." }, 502);
       await client.query("DELETE FROM storage_objects WHERE bucket_id = $1 AND object_key = $2", [bucket.id, objectKey]);
       return json({ message: "File deleted successfully." });
     }
