@@ -38,8 +38,6 @@ export async function v1Route(
   }
 
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\\/api\\/v1\\/projects\\/([^/]+)$/);
-  const projectId = match ? decodeURIComponent(match[1]) : null;
   const client = new Client({ connectionString: hyperdrive.connectionString });
 
   try {
