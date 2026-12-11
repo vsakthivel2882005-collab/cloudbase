@@ -54,6 +54,20 @@ footer{margin-top:28px;color:#71839c;font-size:12px}
 .api-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:760px){.api-two-col{grid-template-columns:1fr}}
 
+
+.storage-manager{margin-top:16px;border:1px solid #2b3d56;border-radius:11px;background:#0b1525;padding:16px}
+.storage-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.storage-toolbar .field{max-width:230px}
+.storage-drop{margin-top:14px;border:1px dashed #45617f;border-radius:11px;padding:22px;text-align:center;background:#0a1423}
+.storage-drop strong{display:block;margin-bottom:5px}
+.storage-drop p{font-size:12px;color:#9aabc2;margin:0 0 12px}
+.storage-files{margin-top:14px;display:grid;gap:9px}
+.storage-file{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #2b3d56;border-radius:9px;background:#0a1423}
+.storage-file-info{min-width:0}.storage-file-info strong{display:block;font-size:13px;overflow-wrap:anywhere}.storage-file-info small{color:#9aabc2;font-size:11px}
+.storage-file-actions{display:flex;gap:7px;flex-shrink:0}
+.storage-meter{height:7px;background:#24334b;border-radius:20px;overflow:hidden;margin-top:9px}.storage-meter span{display:block;height:100%;width:18%;background:linear-gradient(90deg,#60a5fa,#38bdf8)}
+@media(max-width:760px){.storage-file{align-items:flex-start;flex-direction:column}.storage-file-actions{width:100%}.storage-file-actions button{flex:1}}
+
 </style>
 </head>
 <body>
@@ -161,6 +175,34 @@ LIMIT 10;</textarea>
 </div>
 </div></section>
 <section class="panel section-spacer" id="storage"><div class="panel-head"><div><h2>Storage</h2><p class="muted" style="margin:5px 0 0">File and bucket management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Buckets</h3><p>Create and organize project storage buckets.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>File Explorer</h3><p>Browse, upload and manage stored files.</p><span class="preview-tag">Backend connection later</span></article></div></section>
+
+<div class="storage-manager" id="storageManager">
+ <div class="storage-toolbar">
+  <div><h3 style="font-size:15px;margin:0">Storage Explorer</h3><p class="muted" style="font-size:12px;margin:4px 0 0">Manage buckets and preview stored files.</p></div>
+  <span class="table-status">Frontend preview · no upload</span>
+ </div>
+ <div class="preview-grid">
+  <article class="preview-card"><h3 id="bucketCount">2 Buckets</h3><p>Demo buckets in this preview</p></article>
+  <article class="preview-card"><h3 id="fileCount">3 Files</h3><p>Sample file records</p></article>
+ </div>
+ <div class="storage-toolbar" style="margin-top:16px">
+  <div style="flex:1;min-width:190px"><label for="storageBucket" class="muted" style="display:block;font-size:12px;margin-bottom:6px">Select bucket</label><select id="storageBucket" class="field"><option value="avatars">avatars</option><option value="documents">documents</option></select></div>
+  <button class="btn primary" id="newBucketPreview" type="button">＋ New bucket</button>
+ </div>
+ <div class="storage-drop">
+  <strong>Upload files</strong><p>Choose a file to preview its name and size. This will not upload it.</p>
+  <input type="file" id="storageFileInput" class="field" aria-label="Choose a file" style="max-width:360px">
+  <p id="storageFileStatus" role="status" style="margin-top:10px">No file selected.</p>
+ </div>
+ <div class="storage-toolbar" style="margin-top:16px"><h3 style="font-size:14px;margin:0">Files in <span id="storageCurrentBucket">avatars</span></h3><button class="btn" id="refreshStoragePreview" type="button">Refresh preview</button></div>
+ <div class="storage-files" id="storageFileList"></div>
+ <div class="preview-card" style="margin-top:14px">
+  <div class="storage-toolbar"><strong style="font-size:13px">Storage usage (sample)</strong><span class="muted" style="font-size:12px">18 MB / 100 MB</span></div>
+  <div class="storage-meter"><span></span></div>
+ </div>
+ <p class="table-footnote">All bucket names, file rows and usage values shown here are sample frontend data. Create, upload and delete actions do not call Backblaze B2 or change stored files.</p>
+</div>
+
 <section class="panel section-spacer" id="functions"><div class="panel-head"><div><h2>Functions</h2><p class="muted" style="margin:5px 0 0">Serverless function management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Function Editor</h3><p>Create and edit function source code.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Deployments & Logs</h3><p>Review deployment versions, status and execution logs.</p><span class="preview-tag">Backend connection later</span></article></div></section>
 <section class="panel section-spacer" id="settings"><div class="panel-head"><div><h2>Project Settings</h2><p class="muted" style="margin:5px 0 0">Configuration and access management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>General</h3><p>Project name, region and configuration.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Security</h3><p>API access, permissions and security controls.</p><span class="preview-tag">Backend connection later</span></article></div></section>
 <footer>CloudBase · Authentication and project management preview</footer>
@@ -279,6 +321,49 @@ function renderSchemaViewer(){
 $("schemaTable")?.addEventListener("change",renderSchemaViewer);
 renderSchemaViewer();
 
+
+
+const storageDemoFiles={
+ avatars:[{name:"profile-photo.png",size:"1.2 MB",type:"image/png"},{name:"team-avatar.jpg",size:"840 KB",type:"image/jpeg"}],
+ documents:[{name:"welcome-guide.pdf",size:"2.4 MB",type:"application/pdf"}]
+};
+function renderStoragePreview(){
+ const bucket=$("storageBucket").value,files=storageDemoFiles[bucket]||[];
+ $("storageCurrentBucket").textContent=bucket;
+ $("fileCount").textContent=Object.values(storageDemoFiles).reduce((n,list)=>n+list.length,0)+" Files";
+ $("bucketCount").textContent=Object.keys(storageDemoFiles).length+" Buckets";
+ const list=$("storageFileList");list.replaceChildren();
+ if(!files.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No sample files in this bucket.";list.append(empty);return;}
+ files.forEach((file,index)=>{
+  const row=document.createElement("div");row.className="storage-file";
+  const info=document.createElement("div");info.className="storage-file-info";
+  const name=document.createElement("strong");name.textContent="▧ "+file.name;
+  const meta=document.createElement("small");meta.textContent=file.type+" · "+file.size;
+  info.append(name,meta);
+  const actions=document.createElement("div");actions.className="storage-file-actions";
+  const preview=document.createElement("button");preview.className="btn";preview.type="button";preview.textContent="Details";
+  preview.addEventListener("click",()=>alert("Sample file: "+file.name+"\nType: "+file.type+"\nSize: "+file.size+"\nPreview only — no file opened."));
+  const remove=document.createElement("button");remove.className="btn danger";remove.type="button";remove.textContent="Remove preview";
+  remove.addEventListener("click",()=>{if(confirm("Remove this sample row from the preview?")){files.splice(index,1);renderStoragePreview();}});
+  actions.append(preview,remove);row.append(info,actions);list.append(row);
+ });
+}
+$("storageBucket")?.addEventListener("change",renderStoragePreview);
+$("refreshStoragePreview")?.addEventListener("click",renderStoragePreview);
+$("newBucketPreview")?.addEventListener("click",()=>{
+ const name=prompt("Enter a demo bucket name (letters, numbers, hyphens or underscores):");if(name===null)return;
+ const normalized=name.trim().toLowerCase();
+ if(!/^[a-z0-9_-]{3,40}$/.test(normalized)){alert("Use 3–40 characters: a-z, 0-9, hyphen or underscore.");return;}
+ if(storageDemoFiles[normalized]){alert("This demo bucket already exists.");return;}
+ storageDemoFiles[normalized]=[];
+ const option=document.createElement("option");option.value=normalized;option.textContent=normalized;$("storageBucket").append(option);$("storageBucket").value=normalized;renderStoragePreview();
+ alert("Demo bucket added to this page preview only. No real bucket was created.");
+});
+$("storageFileInput")?.addEventListener("change",()=>{
+ const file=$("storageFileInput").files?.[0];
+ $("storageFileStatus").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB · selected locally, not uploaded.":"No file selected.";
+});
+renderStoragePreview();
 
 const apiPreviewExamples={
  GET:{status:200,body:{message:"Preview response only",data:[],note:"No request was sent to CloudBase."}},
