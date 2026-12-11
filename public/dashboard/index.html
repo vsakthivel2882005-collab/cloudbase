@@ -87,6 +87,19 @@ LIMIT 10;</textarea>
  <div class="table-scroll" style="margin-top:14px"><table class="table-preview"><thead><tr><th>Column</th><th>Data type</th><th>Key / relation</th></tr></thead><tbody id="schemaColumns"><tr><td>id</td><td>UUID</td><td>Primary key</td></tr><tr><td>email</td><td>TEXT</td><td>Unique</td></tr><tr><td>password_hash</td><td>TEXT</td><td>—</td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td><td>—</td></tr><tr><td>password_salt</td><td>TEXT</td><td>—</td></tr><tr><td>password_iterations</td><td>INTEGER</td><td>—</td></tr></tbody></table></div>
  <h3 style="font-size:14px;margin:16px 0 8px">Table relationships</h3><div id="schemaRelations" class="preview-card"><p>projects.user_id → users.id</p><p style="margin-top:6px">sessions.user_id → users.id</p></div>
  <p class="table-footnote">Schema details are a UI preview based on the current project schema notes. Live schema introspection will be connected after frontend development.</p>
+</div>\n
+<div class="connection-panel" id="connectionInfo" style="margin-top:16px;border:1px solid #2b3d56;border-radius:11px;background:#0b1525;padding:16px">
+ <div class="table-toolbar"><div><h3 style="margin:0">Database Connection Info</h3><p class="muted" style="font-size:12px;margin:4px 0 0">Safe connection overview for this CloudBase project.</p></div><span class="table-status">Frontend preview</span></div>
+ <div class="preview-grid">
+  <article class="preview-card"><h3>Database provider</h3><p>Neon PostgreSQL</p></article>
+  <article class="preview-card"><h3>Database name</h3><p>neondb</p></article>
+  <article class="preview-card"><h3>Connection layer</h3><p>Cloudflare Hyperdrive</p></article>
+  <article class="preview-card"><h3>Connection status</h3><p style="color:#86e5ae">Previously verified · connected</p></article>
+ </div>
+ <h3 style="font-size:14px;margin:16px 0 8px">Environment variable names</h3>
+ <div class="sql-output">HYPERDRIVE</div>
+ <p class="table-footnote">The actual connection string, hostname, username and password are intentionally not displayed here. Keep database credentials in Cloudflare Worker secrets / Hyperdrive configuration, never in browser code or public repositories.</p>
+ <div class="actions" style="margin-top:12px"><button class="btn" id="copyEnvName" type="button">Copy binding name</button><span class="muted" id="connectionCopyStatus" style="font-size:12px" role="status"></span></div>
 </div>
 </div></section>
 <section class="panel section-spacer" id="storage"><div class="panel-head"><div><h2>Storage</h2><p class="muted" style="margin:5px 0 0">File and bucket management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Buckets</h3><p>Create and organize project storage buckets.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>File Explorer</h3><p>Browse, upload and manage stored files.</p><span class="preview-tag">Backend connection later</span></article></div></section>
@@ -208,6 +221,6 @@ function renderSchemaViewer(){
 $("schemaTable")?.addEventListener("change",renderSchemaViewer);
 renderSchemaViewer();
 
-$("logout").addEventListener("click",async()=>{const button=$("logout");button.disabled=true;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.replace("/auth/");});
+$("copyEnvName")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText("HYPERDRIVE");$("connectionCopyStatus").textContent="Copied";}catch{$("connectionCopyStatus").textContent="Copy unavailable";}});\n$("logout").addEventListener("click",async()=>{const button=$("logout");button.disabled=true;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.replace("/auth/");});
 </script>
 </body></html>
