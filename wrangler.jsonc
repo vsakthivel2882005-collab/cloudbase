@@ -14,6 +14,12 @@
       "database_id": "661087f7-1954-4d55-b03d-c756f92590df"
     }
   ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "a2b92c6c731f4059b5fd63a5fcd45c2f"
+    }
+  ],
   "compatibility_flags": [
     "nodejs_compat"
   ]
