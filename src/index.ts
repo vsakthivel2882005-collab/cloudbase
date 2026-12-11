@@ -32,11 +32,10 @@ export default {
 
     if (url.pathname === "/api/projects" || url.pathname.startsWith("/api/projects/")) {
       try {
-        return await projectsRoute(request, env.DB);
+        return await projectsRoute(request, env.DB, env.HYPERDRIVE);
       } catch (error) {
         console.error("CloudBase projects API error:", error);
-        const details = error instanceof Error ? error.message : String(error);
-        return json({ error: "Projects service encountered an internal error.", details }, 500);
+        return json({ error: "Projects service encountered an internal error." }, 500);
       }
     }
 
@@ -64,9 +63,9 @@ export default {
     if (url.pathname === "/api" && request.method === "GET") {
       return json({
         name: "CloudBase API",
-        version: "0.5.0",
+        version: "0.6.0",
         authPbkdf2Iterations: PBKDF2_ITERATIONS,
-        status: "authentication-preview",
+        status: "hybrid-auth-d1-projects-postgres",
         endpoints: [
           "/api/health",
           "/api/health/postgres",
