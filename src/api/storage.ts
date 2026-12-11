@@ -32,6 +32,37 @@ function validObjectKey(value: string): boolean {
     !value.startsWith("/") && !value.includes("\\") &&
     value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..");
 }
+async function readLimitedBody(request: Request, maxBytes: number): Promise<ArrayBuffer | null> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("UPLOAD_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return combined.buffer;
+}
+function limitForBucket(value: string | number | null): number {
+  const parsed = Number(value || MAX_FILE_BYTES);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : MAX_FILE_BYTES;
+}
 function safeFilename(value: string): string {
   return value.replace(/[\r\n"\\]/g, "_").slice(0, 180) || "download";
 }
@@ -151,7 +182,14 @@ export async function storageRoute(
       if (bucket.allowed_mime_types.length && !bucket.allowed_mime_types.includes(contentType)) {
         return json({ error: "This file type is not allowed in the bucket." }, 415);
       }
-      const bytes = await request.arrayBuffer();
+      let bytes: ArrayBuffer | null;
+      try {
+        bytes = await readLimitedBody(request, Math.min(limitForBucket(bucket.file_size_limit), MAX_FILE_BYTES));
+      } catch (error) {
+        if (error instanceof Error && error.message === "UPLOAD_TOO_LARGE") return json({ error: "File exceeds this bucket's size limit." }, 413);
+        throw error;
+      }
+      if (!bytes) return json({ error: "Empty files are not allowed." }, 400);
       const limit = Number(bucket.file_size_limit || MAX_FILE_BYTES);
       if (bytes.byteLength === 0) return json({ error: "Empty files are not allowed." }, 400);
       if (bytes.byteLength > limit || bytes.byteLength > MAX_FILE_BYTES) {
