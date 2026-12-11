@@ -30,6 +30,12 @@ main{padding:34px;max-width:1180px;width:100%;margin:auto}.top{display:flex;just
 .table-preview th{color:#a9bed8;background:#111e32;font-weight:700}
 .table-preview td{color:#dce8f8}
 .table-footnote{font-size:12px;color:var(--muted);margin:12px 0 0}
+.sql-editor{margin-top:16px;border:1px solid #2b3d56;border-radius:11px;background:#0b1525;padding:16px}
+.sql-editor textarea{width:100%;min-height:130px;resize:vertical;background:#07111f;color:#dce8f8;border:1px solid #344761;border-radius:9px;padding:13px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.sql-editor textarea:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+.sql-editor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sql-output{margin-top:12px;padding:12px;border:1px solid #344761;border-radius:9px;background:#07111f;color:#b8c7dc;font-size:12px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
+
 @media(max-width:760px){.table-editor{grid-template-columns:1fr}.table-select{grid-template-columns:repeat(2,minmax(0,1fr))}.table-pick{font-size:12px}}\n@media(max-width:760px){.preview-grid{grid-template-columns:1fr}.key-form{flex-direction:column}.key-form input{max-width:none}.key-row{align-items:flex-start;flex-direction:column}}
 footer{margin-top:28px;color:#71839c;font-size:12px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:15px}.brand{margin:0 0 12px}.nav{grid-template-columns:repeat(3,1fr)}.nav a{text-align:center;padding:8px 4px;font-size:13px}main{padding:24px 15px}.cards{grid-template-columns:1fr;gap:10px;margin:20px 0}.card{padding:16px}.project-form{grid-template-columns:1fr}.project-form textarea{grid-column:auto}.project{align-items:flex-start;flex-direction:column}.project-actions{width:100%}.project-actions button{flex:1}.top{align-items:flex-start}}
@@ -61,6 +67,15 @@ footer{margin-top:28px;color:#71839c;font-size:12px}
  <div class="table-scroll"><table class="table-preview"><thead id="tableHead"><tr><th>Column</th><th>Type</th><th>Nullable</th></tr></thead><tbody id="tableBody"><tr><td>id</td><td>uuid</td><td>No</td></tr><tr><td>email</td><td>text</td><td>No</td></tr><tr><td>password_hash</td><td>text</td><td>No</td></tr><tr><td>created_at</td><td>timestamp</td><td>Yes</td></tr><tr><td>password_salt</td><td>text</td><td>Yes</td></tr><tr><td>password_iterations</td><td>integer</td><td>Yes</td></tr></tbody></table></div>
  <p class="table-footnote" id="tableNote">This is a frontend schema preview. Real columns and rows will load after backend integration.</p>
  </div>
+
+<div class="sql-editor" id="sqlEditor">
+ <div class="sql-editor-head"><div><h3 style="margin:0;font-size:15px">SQL Editor</h3><p class="muted" style="margin:4px 0 0;font-size:12px">Write SQL queries in the editor workspace.</p></div><span class="table-status">Frontend preview · no execution</span></div>
+ <textarea id="sqlQuery" spellcheck="false" aria-label="SQL query editor">SELECT id, email, created_at
+FROM users
+LIMIT 10;</textarea>
+ <div class="actions" style="margin-top:10px"><button class="btn" id="formatSql" type="button">Format</button><button class="btn primary" id="runSqlPreview" type="button">Run preview</button></div>
+ <div class="sql-output" id="sqlOutput" role="status">Query editor ready. SQL execution will be connected after frontend development.</div>
+</div>
 </div></section>
 <section class="panel section-spacer" id="storage"><div class="panel-head"><div><h2>Storage</h2><p class="muted" style="margin:5px 0 0">File and bucket management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Buckets</h3><p>Create and organize project storage buckets.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>File Explorer</h3><p>Browse, upload and manage stored files.</p><span class="preview-tag">Backend connection later</span></article></div></section>
 <section class="panel section-spacer" id="functions"><div class="panel-head"><div><h2>Functions</h2><p class="muted" style="margin:5px 0 0">Serverless function management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Function Editor</h3><p>Create and edit function source code.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Deployments & Logs</h3><p>Review deployment versions, status and execution logs.</p><span class="preview-tag">Backend connection later</span></article></div></section>
@@ -136,6 +151,16 @@ const tableSchemas={
  users:[["id","uuid","No"],["email","text","No"],["password_hash","text","No"],["created_at","timestamp","Yes"],["password_salt","text","Yes"],["password_iterations","integer","Yes"]],
  projects:[["id","uuid","No"],["name","text","No"],["description","text","Yes"],["created_at","timestamp","Yes"],["user_id","uuid","Yes"],["updated_at","timestamp","Yes"]]
 };
+
+$("formatSql")?.addEventListener("click",()=>{
+ const editor=$("sqlQuery");editor.value=editor.value.trim().replace(/\\s+/g," ").replace(/\\s*,\\s*/g,", ").replace(/\\s+(FROM|WHERE|ORDER BY|GROUP BY|LIMIT|JOIN)\\s+/gi,"\\n$1 ").replace(/;?$/,";");
+ $("sqlOutput").textContent="Query formatted locally. It has not been sent to the database.";
+});
+$("runSqlPreview")?.addEventListener("click",()=>{
+ const query=$("sqlQuery").value.trim();
+ $("sqlOutput").textContent=query?"Preview only: SQL was not executed and no database data was changed. Backend connection will be added after frontend development.":"Enter a SQL query first.";
+});
+
 $("tableSelect")?.addEventListener("click",event=>{
  const button=event.target.closest("[data-table]");if(!button)return;
  document.querySelectorAll(".table-pick").forEach(item=>item.classList.toggle("active",item===button));
