@@ -14,7 +14,7 @@ export default {
 
     if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) {
       try {
-        return await v1Route(request, env.DB);
+        return await v1Route(request, env.DB, env.HYPERDRIVE);
       } catch (error) {
         console.error("CloudBase v1 API error:", error);
         return json({ error: "API service encountered an internal error." }, 500);
