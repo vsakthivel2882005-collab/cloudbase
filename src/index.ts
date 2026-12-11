@@ -23,7 +23,12 @@ export default {
 
     if (url.pathname === "/api/storage" || url.pathname.startsWith("/api/storage/")) {
       try {
-        return await storageRoute(request, env.DB, env.HYPERDRIVE, env.STORAGE);
+        return await storageRoute(request, env.DB, env.HYPERDRIVE, {
+          keyId: env.B2_KEY_ID,
+          applicationKey: env.B2_APPLICATION_KEY,
+          bucketName: env.B2_BUCKET_NAME,
+          endpoint: env.B2_ENDPOINT
+        });
       } catch (error) {
         console.error("CloudBase storage API error:", error);
         return json({ error: "Storage service encountered an internal error." }, 500);
