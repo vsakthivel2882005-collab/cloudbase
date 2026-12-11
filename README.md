@@ -56,11 +56,13 @@ For local authentication, configure a local D1 database with Wrangler and apply 
 This is an early authentication implementation, not yet a production-ready identity service. Before public production use, add rate limiting, email verification, account recovery, abuse monitoring, session cleanup, security review, and privacy/legal documentation. Never commit credentials, API tokens, private keys, `.env`, or `.dev.vars`.
 
 
-## Storage API preview (Cloudflare R2)
+## Storage API preview (Backblaze B2)
 
 The authenticated Storage API is implemented in `src/api/storage.ts`. It requires:
 - PostgreSQL migration `database/postgres/002_realtime_storage_functions.sql` to be applied to Neon.
-- A Cloudflare R2 bucket and Worker R2 binding named `STORAGE`.
+- A private Backblaze B2 bucket with S3-compatible API enabled.
+- Cloudflare Worker secrets: `B2_KEY_ID`, `B2_APPLICATION_KEY`.
+- Cloudflare Worker variables: `B2_BUCKET_NAME`, `B2_ENDPOINT` (for example, `https://s3.us-east-005.backblazeb2.com`).
 - The existing `DB` (D1 auth) and `HYPERDRIVE` bindings.
 
 Preview endpoints (all require a signed-in developer session):
@@ -71,4 +73,4 @@ Preview endpoints (all require a signed-in developer session):
 - `GET /api/storage/buckets/:bucketId/objects/:objectKey` — download a private object.
 - `DELETE /api/storage/buckets/:bucketId/objects/:objectKey` — delete a private object.
 
-Uploads are limited to 10 MB, or the lower bucket limit. Buckets are private by default; public access and signed URLs are not implemented in this preview. The API verifies project ownership before accessing bucket metadata and object data. Do not enable production customer access until the R2 binding, migration, authorization tests, and deployment are verified.
+Uploads are limited to 10 MB, or the lower bucket limit. Buckets are private by default; public access and signed URLs are not implemented in this preview. The API verifies project ownership before accessing bucket metadata and object data. Do not enable production customer access until the B2 credentials, migration, authorization tests, and deployment are verified.
