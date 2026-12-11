@@ -68,11 +68,27 @@ footer{margin-top:28px;color:#71839c;font-size:12px}
 .storage-meter{height:7px;background:#24334b;border-radius:20px;overflow:hidden;margin-top:9px}.storage-meter span{display:block;height:100%;width:18%;background:linear-gradient(90deg,#60a5fa,#38bdf8)}
 @media(max-width:760px){.storage-file{align-items:flex-start;flex-direction:column}.storage-file-actions{width:100%}.storage-file-actions button{flex:1}}
 
+
+.realtime-panel{margin-top:16px;border:1px solid #2b3d56;border-radius:11px;background:#0b1525;padding:16px}
+.rt-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rt-live{display:inline-flex;align-items:center;gap:7px;color:#86e5ae;font-size:12px;border:1px solid #285c48;background:#10291f;padding:5px 9px;border-radius:30px}
+.rt-dot{width:7px;height:7px;background:#4ade80;border-radius:50%}
+.rt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rt-stat{background:#0a1423;border:1px solid #2b3d56;border-radius:10px;padding:13px}
+.rt-stat small{color:#9aabc2;font-size:11px}.rt-stat strong{display:block;font-size:22px;margin-top:5px}
+.rt-toolbar .field{max-width:230px}
+.rt-events{display:grid;gap:8px;margin-top:12px}
+.rt-event{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #2b3d56;border-radius:9px;padding:11px;background:#0a1423}
+.rt-event code{font-size:11px;color:#b9d8ff;overflow-wrap:anywhere}
+.rt-event strong{font-size:12px;overflow-wrap:anywhere}.rt-event small{color:#9aabc2;font-size:11px}
+.rt-topic{font-size:11px;color:#9aabc2}
+@media(max-width:760px){.rt-grid{grid-template-columns:1fr}.rt-event{grid-template-columns:1fr;gap:5px}}
+
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#apiKeys">API Keys</a><a href="#apiManagement">API Explorer</a><a href="#database">Database</a><a href="#storage">Storage</a><a href="#functions">Functions</a><a href="#settings">Settings</a></nav></aside>
+<aside class="side"><div class="brand">☁ <span>Cloud</span>Base</div><nav class="nav"><a class="active" href="/dashboard/">Overview</a><a href="#projects">Projects</a><a href="#apiKeys">API Keys</a><a href="#apiManagement">API Explorer</a><a href="#realtimeDashboard">Realtime</a><a href="#database">Database</a><a href="#storage">Storage</a><a href="#functions">Functions</a><a href="#settings">Settings</a></nav></aside>
 <main>
 <div class="top"><div><p class="eyebrow">DEVELOPER CONSOLE</p><h1>Project overview</h1><p class="muted" id="welcome">Checking your session…</p></div><div class="actions"><span class="pill">● Secure session</span><button class="btn" id="logout" type="button">Log out</button></div></div>
 <section class="cards"><article class="card"><small>Your projects</small><div class="value" id="projectCount">—</div></article><article class="card"><small>Authentication</small><div class="value">D1 active</div></article><article class="card"><small>Database</small><div class="value">PostgreSQL</div></article></section>
@@ -203,6 +219,30 @@ LIMIT 10;</textarea>
  <p class="table-footnote">All bucket names, file rows and usage values shown here are sample frontend data. Create, upload and delete actions do not call Backblaze B2 or change stored files.</p>
 </div>
 
+
+<section class="panel section-spacer" id="realtimeDashboard">
+ <div class="panel-head"><div><h2>Realtime</h2><p class="muted" style="margin:5px 0 0">Monitor event streams, topics and live activity.</p></div><span class="preview-tag">Frontend preview · simulated events</span></div>
+ <div class="realtime-panel">
+  <div class="rt-toolbar"><div><h3 style="font-size:15px;margin:0">Realtime Monitor</h3><p class="muted" style="font-size:12px;margin:4px 0 0">Sample event stream for the selected topic.</p></div><span class="rt-live"><span class="rt-dot"></span> Demo stream</span></div>
+  <div class="rt-grid">
+   <div class="rt-stat"><small>Events displayed</small><strong id="rtEventCount">4</strong></div>
+   <div class="rt-stat"><small>Active topics</small><strong id="rtTopicCount">3</strong></div>
+   <div class="rt-stat"><small>Stream status</small><strong style="font-size:17px;color:#f5d98b">Preview</strong></div>
+  </div>
+  <div class="rt-toolbar" style="margin-top:16px">
+   <div style="flex:1;min-width:180px"><label for="rtTopicFilter" class="muted" style="display:block;font-size:12px;margin-bottom:6px">Filter topic</label><select class="field" id="rtTopicFilter"><option value="all">All topics</option><option value="db-changes">db-changes</option><option value="user-events">user-events</option><option value="storage">storage</option></select></div>
+   <button class="btn" id="rtClearEvents" type="button">Clear preview</button>
+   <button class="btn primary" id="rtAddEvent" type="button">＋ Add sample event</button>
+  </div>
+  <div class="rt-events" id="rtEventList"></div>
+  <div class="preview-grid" style="margin-top:16px">
+   <article class="preview-card"><h3>Subscribe to a topic</h3><p>Clients will be able to listen for database and application events.</p><span class="preview-tag">Realtime backend later</span></article>
+   <article class="preview-card"><h3>Event payload</h3><p>Inspect event names, timestamps and JSON payload data.</p><span class="preview-tag">Realtime backend later</span></article>
+  </div>
+  <p class="table-footnote">Events shown here are generated locally in this page. No WebSocket, Durable Object or live database subscription is active.</p>
+ </div>
+</section>
+
 <section class="panel section-spacer" id="functions"><div class="panel-head"><div><h2>Functions</h2><p class="muted" style="margin:5px 0 0">Serverless function management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>Function Editor</h3><p>Create and edit function source code.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Deployments & Logs</h3><p>Review deployment versions, status and execution logs.</p><span class="preview-tag">Backend connection later</span></article></div></section>
 <section class="panel section-spacer" id="settings"><div class="panel-head"><div><h2>Project Settings</h2><p class="muted" style="margin:5px 0 0">Configuration and access management workspace.</p></div><span class="preview-tag">Frontend preview</span></div><div class="preview-grid"><article class="preview-card"><h3>General</h3><p>Project name, region and configuration.</p><span class="preview-tag">Backend connection later</span></article><article class="preview-card"><h3>Security</h3><p>API access, permissions and security controls.</p><span class="preview-tag">Backend connection later</span></article></div></section>
 <footer>CloudBase · Authentication and project management preview</footer>
@@ -322,6 +362,41 @@ $("schemaTable")?.addEventListener("change",renderSchemaViewer);
 renderSchemaViewer();
 
 
+
+
+let realtimeDemoEvents=[
+ {topic:"db-changes",event:"INSERT",detail:"A sample row was inserted",time:"Just now",payload:{table:"projects",operation:"INSERT"}},
+ {topic:"user-events",event:"USER_SIGNED_IN",detail:"A sample user session started",time:"1 min ago",payload:{user_id:"demo-user",method:"email"}},
+ {topic:"storage",event:"FILE_UPLOADED",detail:"A sample file upload event",time:"3 min ago",payload:{bucket:"avatars",file:"profile-photo.png"}},
+ {topic:"db-changes",event:"UPDATE",detail:"A sample record was updated",time:"5 min ago",payload:{table:"users",operation:"UPDATE"}}
+];
+function renderRealtimeEvents(){
+ const filter=$("rtTopicFilter").value;
+ const events=realtimeDemoEvents.filter(item=>filter==="all"||item.topic===filter);
+ $("rtEventCount").textContent=String(events.length);
+ $("rtTopicCount").textContent=String(new Set(realtimeDemoEvents.map(item=>item.topic)).size);
+ const list=$("rtEventList");list.replaceChildren();
+ if(!events.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No preview events for this topic.";list.append(empty);return;}
+ events.forEach(item=>{
+  const row=document.createElement("div");row.className="rt-event";
+  const topic=document.createElement("code");topic.textContent=item.topic;
+  const info=document.createElement("div");const title=document.createElement("strong");title.textContent=item.event;const detail=document.createElement("small");detail.textContent=item.detail;info.append(title,detail);
+  const time=document.createElement("span");time.className="rt-topic";time.textContent=item.time;
+  row.append(topic,info,time);
+  row.title="Sample payload: "+JSON.stringify(item.payload);
+  row.addEventListener("click",()=>alert("Sample event payload\n\n"+JSON.stringify(item.payload,null,2)+"\n\nPreview only — no live event."));
+  list.append(row);
+ });
+}
+$("rtTopicFilter")?.addEventListener("change",renderRealtimeEvents);
+$("rtClearEvents")?.addEventListener("click",()=>{realtimeDemoEvents=[];renderRealtimeEvents();});
+$("rtAddEvent")?.addEventListener("click",()=>{
+ const topics=["db-changes","user-events","storage"],topic=topics[Math.floor(Math.random()*topics.length)];
+ const names={"db-changes":"UPDATE","user-events":"USER_ACTIVITY","storage":"FILE_CHANGED"};
+ realtimeDemoEvents.unshift({topic,event:names[topic],detail:"A locally generated sample event",time:"Just now",payload:{topic,preview:true,created_at:new Date().toISOString()}});
+ renderRealtimeEvents();
+});
+renderRealtimeEvents();
 
 const storageDemoFiles={
  avatars:[{name:"profile-photo.png",size:"1.2 MB",type:"image/png"},{name:"team-avatar.jpg",size:"840 KB",type:"image/jpeg"}],
